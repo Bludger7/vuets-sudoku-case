@@ -108,21 +108,41 @@ export const useGameStore = defineStore('game', {
       this.currentHistoryIndex++;
     },
 
-    loadRecords() {
-      const savedRecords = localStorage.getItem('sudoku-records');
-      if (savedRecords) {
-        this.records = JSON.parse(savedRecords);
+    async loadRecords() {
+      try {
+        const response = await fetch('http://localhost:3000/api/records');
+        if (!response.ok) {
+          throw new Error('Scores cant load on server.');
+        }
+        const records = await response.json();
+        this.records = records;
+      } catch (error) {
+        console.error('Error while records loading:', error);
+        this.records = [];
       }
     },
-    saveRecord(newRecord: GameRecord) {
-      // Yeni skoru ekle, puana göre büyükten küçüğe sırala ve sadece ilk 3'ü tut
-      const updatedRecords = [...this.records, newRecord]
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
 
-      this.records = updatedRecords;
-      localStorage.setItem('sudoku-records', JSON.stringify(this.records));
+    async saveRecord(newRecord: GameRecord) {
+      try {
+        const response = await fetch('http://localhost:3000/api/records', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(newRecord),
+        });
+
+        if (!response.ok) {
+          throw new Error('Scores cant saved on server.');
+        }
+        // Sunucudan gelen güncel ilk 3 listesini alıp state'i güncelle
+        const updatedRecords = await response.json();
+        this.records = updatedRecords;
+      } catch (error) {
+        console.error('Error while record saving:', error);
+      }
     },
+
     createNewGame(newDifficulty?: Difficulty) {
       this.gameId++;
       this.isGameComplete = false;
@@ -148,8 +168,6 @@ export const useGameStore = defineStore('game', {
       this.hintsUsed = 0;
       this.selectedCell = null;
       this.startTimer();
-      
-      console.log(`Yeni oyun oluşturuldu: ${this.difficulty}`);
     },
      finalizeScore() {
       if (!this.isGameWon || this.isGameComplete) return; // Sadece oyun kazanıldıysa çalış

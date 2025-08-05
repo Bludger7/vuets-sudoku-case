@@ -36,30 +36,42 @@ Bu proje, verilen tüm ana ve bonus gereksinimleri karşılamak amacıyla geliş
 - **📱 Responsive Tasarım:** Uygulama, mobil cihazlardan geniş masaüstü ekranlarına kadar tüm ekran boyutlarında düzgün bir şekilde görüntülenir.
 
 #### 🛠️ Kullanılan Teknolojiler
+- **Backend:** [Node.js](https://nodejs.org/), [Express.js](https://expressjs.com/), [CORS](https://expressjs.com/en/resources/middleware/cors.html)
 - **Framework:** [Vue 3](https://vuejs.org/) (Composition API & `<script setup>`)
 - **Dil:** [TypeScript](https://www.typescriptlang.org/)
-- **Build Aracı:** [Vite](https://vitejs.dev/)
 - **State Management:** [Pinia](https://pinia.vuejs.org/)
+- **Build Aracı:** [Vite](https://vitejs.dev/)
 - **Test:** [Vitest](https://vitest.dev/)
 - **Deployment:** [Docker](https://www.docker.com/) & [Nginx](https://www.nginx.com/)
 
 #### 🚀 Projeyi Çalıştırma
 
 ##### Lokal Geliştirme Ortamı
-1.  **Repoyu klonlayın:**
+Uygulama artık frontend ve backend olmak üzere iki ayrı bölümden oluşmaktadır. İkisini de aynı anda çalıştırmak gerekir.
+
+1.  **Repoyu klonlayın ve bağımlılıkları yükleyin:**
     ```bash
-    git clone [https://github.com/](https://github.com/Bludger7/vuets-sudoku-case.git)
+    git clone (https://github.com/Bludger7/vuets-sudoku-case.git)
     cd vuets-sudoku-case
-    ```
-2.  **Bağımlılıkları yükleyin:**
-    ```bash
     npm install
+    cd server
+    npm install
+    cd .. 
     ```
-3.  **Geliştirme sunucusunu başlatın:**
+
+2.  **Backend sunucusunu başlatın (1. Terminal):**
     ```bash
+    cd server
     npm run dev
     ```
-    Uygulama `http://localhost:5173` adresinde çalışacaktır.
+    *API sunucusu `http://localhost:3000` adresinde çalışacaktır.*
+
+3.  **Frontend geliştirme sunucusunu başlatın (2. Terminal):**
+    ```bash
+    # Projenin ana dizininde olduğunuzdan emin olun
+    npm run dev
+    ```
+    *Uygulama `http://localhost:5173` adresinde çalışacaktır.*
 
 ##### Unit Testleri Çalıştırma
 ```bash
@@ -116,30 +128,40 @@ This project was developed to meet all the main and bonus requirements provided.
 - **📱 Responsive Design:** The application is fully responsive and displays correctly on all screen sizes, from mobile devices to wide desktops.
 
 #### 🛠️ Tech Stack
+- **Backend:** [Node.js](https://nodejs.org/), [Express.js](https://expressjs.com/), [CORS](https://expressjs.com/en/resources/middleware/cors.html)
 - **Framework:** [Vue 3](https://vuejs.org/) (Composition API & `<script setup>`)
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Build Tool:** [Vite](https://vitejs.dev/)
 - **State Management:** [Pinia](https://pinia.vuejs.org/)
+- **Build Tool:** [Vite](https://vitejs.dev/)
 - **Testing:** [Vitest](https://vitest.dev/)
 - **Deployment:** [Docker](https://www.docker.com/) & [Nginx](https://www.nginx.com/)
 
 #### 🚀 Running the Project
 
 ##### Local Development
-1.  **Clone the repository:**
+1.  **Clone the repository and install dependencies:**
     ```bash
-    git clone [https://github.com/](https://github.com/Bludger7/vuets-sudoku-case.git)
+    git clone (https://github.com/Bludger7/vuets-sudoku-case.git)
     cd vuets-sudoku-case
-    ```
-2.  **Install dependencies:**
-    ```bash
     npm install
+    cd server
+    npm install
+    cd ..
     ```
-3.  **Start the development server:**
+
+2.  **Start the backend server (Terminal 1):**
     ```bash
+    cd server
     npm run dev
     ```
-    The application will be available at `http://localhost:5173`.
+    *The API server will be available at `http://localhost:3000`.*
+
+3.  **Start the frontend development server (Terminal 2):**
+    ```bash
+    # Ensure you are in the project's root directory
+    npm run dev
+    ```
+    *The application will be available at `http://localhost:5173`.*
 
 ##### Running Unit Tests
 ```bash
