@@ -7,15 +7,15 @@ const gameStore = useGameStore();
 <template>
   <div class="game-info">
     <div class="info-item">
-      <span class="label">Zorluk</span>
+      <span class="label">Difficulty</span>
       <span class="value">{{ gameStore.difficulty }}</span>
     </div>
     <div class="info-item">
-      <span class="label">Skor</span>
+      <span class="label">Score</span>
       <span class="value">{{ gameStore.score }}</span>
     </div>
     <div class="info-item">
-      <span class="label">Süre</span>
+      <span class="label">Time</span>
       <span class="value">{{ gameStore.formattedTime }}</span>
     </div>
   </div>
@@ -25,7 +25,6 @@ const gameStore = useGameStore();
 .game-info {
   display: flex;
   justify-content: space-around;
-  width: 450px;
   margin: 20px auto;
   padding: 10px;
   background-color: #313244;

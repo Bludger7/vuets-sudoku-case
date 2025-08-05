@@ -5,7 +5,7 @@ import type { SudokuBoard } from '../types/sudoku';
 const createTestBoard = (): SudokuBoard => {
   return Array(9).fill(null).map(() => 
     Array(9).fill(null).map(() => ({
-      value: null, isPrefilled: false, isError: false, isCorrect: false, notes: []
+      value: null, isPrefilled: false, isError: false, isCorrect: false, isInCompletedBox: false, notes: []
     }))
   );
 };

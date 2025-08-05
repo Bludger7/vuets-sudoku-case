@@ -22,9 +22,9 @@ const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 .digits-panel {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  width: 150px;
-  margin: 20px auto;
+  gap: 8px;
+  width: 140px;
+  margin: 0;
 }
 .digit {
   display: flex;

@@ -52,7 +52,8 @@ function handleDoubleClick() {
         'is-correct': cellData.isCorrect,
         'is-selected': isSelected,
         'is-win-state': gameStore.isGameComplete,
-        'shake-error': isShaking  // <-- DEĞİŞİKLİK BURADA
+        'shake-error': isShaking ,
+        'is-in-completed-box': cellData.isInCompletedBox && !gameStore.isGameComplete
       },
       {
         'border-right': (col + 1) % 3 === 0,
@@ -94,10 +95,15 @@ function handleDoubleClick() {
 }
 
 .is-prefilled {
-  background-color: #585b70;
   color: #bac2de;
   font-weight: bold;
   cursor: not-allowed;
+}
+.cell.is-prefilled {
+  background-color: #585b70;
+}
+.cell.is-prefilled:hover {
+  background-color: #585b70;
 }
 .is-error {
   color: #f38ba8;
@@ -133,14 +139,29 @@ function handleDoubleClick() {
   transition: all 0.4s ease-in-out;
 }
 
-/* HATA ANİMASYONU */
+/* HATA ANIMASYONU */
 @keyframes shake {
   10%, 90% { transform: translateX(-1px); }
   20%, 80% { transform: translateX(2px); }
   30%, 50%, 70% { transform: translateX(-4px); }
   40%, 60% { transform: translateX(4px); }
 }
+/* 3x3 ANIMASYONU */
+@keyframes box-complete-flash {
+  0% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: #89b4fa;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
 
+.is-in-completed-box {
+  animation: box-complete-flash 0.8s ease-in-out;
+}
 .shake-error {
   animation: shake 0.5s ease-in-out;
 }

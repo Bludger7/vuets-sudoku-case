@@ -1,5 +1,158 @@
-# Vue 3 + TypeScript + Vite
+# Vue 3 & TypeScript Sudoku Oyunu
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+---
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+### 🇹🇷 Türkçe
+ Vue 3 (Composition API), TypeScript ve Pinia gibi modern frontend teknolojileri kullanıldı
+
+#### 📜 Proje Gereksinimleri ve Özellikler
+
+Bu proje, verilen tüm ana ve bonus gereksinimleri karşılamak amacıyla geliştirilmiştir.
+
+##### Ana Oynanış Özellikleri
+- **Dört Farklı Zorluk Seviyesi:** Başlangıç, Orta, Zor ve Uzman.
+- **Rastgele ve Benzersiz Tahtalar:** Her "Yeni Oyun" butonu, çözümü olan benzersiz bir Sudoku tahtası oluşturur.
+- **Anlık Hata Kontrolü:** Kullanıcının girdiği her rakam anında doğrulanır ve hatalı girişler görsel olarak belirtilir.
+- **Skor Sistemi:**
+  - Her doğru hamle için **+5 puan**.
+  - Her hatalı hamle için **-1 puan** cezası (bu ceza kalıcıdır).
+  - Her ipucu kullanımı için artan ceza puanı (**-3, -4, -5...**).
+  - Oyun bittiğinde skora **(500 - geçen saniye)** formülüyle zaman bonusu eklenir.
+- **İnteraktif Oyun Tablosu:**
+  - Klavye ile rakam girişi ve silme.
+  - Hatalı bir hücreye çift tıklayarak değeri temizleme.
+
+##### Bonus Özellikler ve Geliştirmeler
+- **🏆 Liderler Tablosu:** En yüksek 3 skor, tarayıcının `localStorage`'ı kullanılarak saklanır ve sayfa yenilense bile kaybolmaz.
+- **↩️ Geri Al / İleri Al (Undo/Redo):** Kullanıcı yaptığı hamleleri geri ve ileri alabilir.
+- **💡 İpucu Sistemi:** Kullanıcılar en fazla 10 ipucu kullanabilir. Her kullanımda rastgele bir boş hücre doldurulur ve ceza puanı uygulanır.
+- **⏸️ Otomatik Duraklatma:** Kullanıcı tarayıcıda başka bir sekmeye geçtiğinde oyun zamanlayıcısı otomatik olarak durur ve sekmeye geri dönüldüğünde devam eder.
+- **✨ Animasyonlar:**
+  - Hatalı girişlerde hücre sarsıntı efekti.
+  - Oyun kazanıldığında tüm tahtada beliren "dalga" animasyonu.
+  - Bir 3x3'lük kutu tamamlandığında bölgesel "parlama" animasyonu.
+- **✅ Testler:** Çekirdek algoritma fonksiyonları (`isValid`, `generateSudoku`) için **Unit Testler** yazılmıştır.
+- **🐳 Docker Desteği:** Proje, bir `Dockerfile` ile tamamen "containerize" edilmiştir ve tek komutla çalıştırılabilir.
+- **📱 Responsive Tasarım:** Uygulama, mobil cihazlardan geniş masaüstü ekranlarına kadar tüm ekran boyutlarında düzgün bir şekilde görüntülenir.
+
+#### 🛠️ Kullanılan Teknolojiler
+- **Framework:** [Vue 3](https://vuejs.org/) (Composition API & `<script setup>`)
+- **Dil:** [TypeScript](https://www.typescriptlang.org/)
+- **Build Aracı:** [Vite](https://vitejs.dev/)
+- **State Management:** [Pinia](https://pinia.vuejs.org/)
+- **Test:** [Vitest](https://vitest.dev/)
+- **Deployment:** [Docker](https://www.docker.com/) & [Nginx](https://www.nginx.com/)
+
+#### 🚀 Projeyi Çalıştırma
+
+##### Lokal Geliştirme Ortamı
+1.  **Repoyu klonlayın:**
+    ```bash
+    git clone [https://github.com/](https://github.com/Bludger7/vuets-sudoku-case.git)
+    cd vuets-sudoku-case
+    ```
+2.  **Bağımlılıkları yükleyin:**
+    ```bash
+    npm install
+    ```
+3.  **Geliştirme sunucusunu başlatın:**
+    ```bash
+    npm run dev
+    ```
+    Uygulama `http://localhost:5173` adresinde çalışacaktır.
+
+##### Unit Testleri Çalıştırma
+```bash
+npm test
+```
+
+##### Docker ile Çalıştırma
+1.  **Docker imajını oluşturun:**
+    ```bash
+    docker build -t sudoku-oyunu .
+    ```
+2.  **Container'ı çalıştırın:**
+    ```bash
+    docker run -d -p 8080:80 --name sudoku-container sudoku-oyunu
+    ```
+    Uygulama `http://localhost:8080` adresinde çalışacaktır.
+
+---
+<br>
+
+### 🇬🇧 English
+
+This project is a feature-rich, modern Sudoku game developed as a technical assessment for Insider. It is built using modern frontend technologies, including Vue 3 (Composition API), TypeScript, and Pinia.
+
+
+#### 📜 Project Requirements & Features
+
+This project was developed to meet all the main and bonus requirements provided.
+
+##### Core Gameplay Features
+- **Four Difficulty Levels:** Beginner, Intermediate, Hard, and Expert.
+- **Random & Unique Boards:** Each click on the "New Game" button generates a unique, solvable Sudoku board.
+- **Instant Error Checking:** Every number entered by the user is validated in real-time, and incorrect entries are visually indicated.
+- **Scoring System:**
+  - **+5 points** for every correct move.
+  - **-1 point** penalty for every incorrect move (this penalty is permanent).
+  - An increasing penalty for each hint used (**-3, -4, -5...**).
+  - A time bonus of **(500 - time_in_seconds)** is added to the score upon game completion.
+- **Interactive Game Board:**
+  - Number input and deletion via the keyboard.
+  - Double-clicking an incorrect cell to clear its value.
+
+##### Bonus Features & Enhancements
+- **🏆 Leaderboard:** The top 3 high scores are persisted using the browser's `localStorage` and remain available after a page refresh.
+- **↩️ Undo/Redo:** Users can undo and redo their moves.
+- **💡 Hint System:** Users have a maximum of 10 hints. Using a hint reveals the correct number in a random empty cell and applies a score penalty.
+- **⏸️ Auto-Pause:** The game timer automatically pauses when the user switches to another browser tab and resumes upon return.
+- **✨ Animations:**
+  - A shake effect on cells for incorrect entries.
+  - A "wave" animation across the board upon winning the game.
+  - A regional "flash" animation when a 3x3 box is completed.
+- **✅ Unit Tests:** Unit tests have been written for the core algorithm functions (`isValid`, `generateSudoku`).
+- **🐳 Docker Support:** The project is fully containerized with a `Dockerfile` and can be run with a single command.
+- **📱 Responsive Design:** The application is fully responsive and displays correctly on all screen sizes, from mobile devices to wide desktops.
+
+#### 🛠️ Tech Stack
+- **Framework:** [Vue 3](https://vuejs.org/) (Composition API & `<script setup>`)
+- **Language:** [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool:** [Vite](https://vitejs.dev/)
+- **State Management:** [Pinia](https://pinia.vuejs.org/)
+- **Testing:** [Vitest](https://vitest.dev/)
+- **Deployment:** [Docker](https://www.docker.com/) & [Nginx](https://www.nginx.com/)
+
+#### 🚀 Running the Project
+
+##### Local Development
+1.  **Clone the repository:**
+    ```bash
+    git clone [https://github.com/](https://github.com/Bludger7/vuets-sudoku-case.git)
+    cd vuets-sudoku-case
+    ```
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
+3.  **Start the development server:**
+    ```bash
+    npm run dev
+    ```
+    The application will be available at `http://localhost:5173`.
+
+##### Running Unit Tests
+```bash
+npm test
+```
+
+##### Running with Docker
+1.  **Build the Docker image:**
+    ```bash
+    docker build -t sudoku-game .
+    ```
+2.  **Run the container:**
+    ```bash
+    docker run -d -p 8080:80 --name sudoku-container sudoku-game
+    ```
+    The application will be available at `http://localhost:8080`.

@@ -29,19 +29,26 @@ function handleKeyPress(event: KeyboardEvent) {
       gameStore.updateSelectedCellValue(parsedValue as CellValue);
     }
   } 
-  // Gelen tuş Backspace veya Delete mi?
   else if (event.key === 'Backspace' || event.key === 'Delete') {
-    gameStore.updateSelectedCellValue(null); // Hücreyi temizle
+    gameStore.updateSelectedCellValue(null);
+  }
+}
+
+function handleVisibilityChange() {
+  if (document.hidden) {
+    gameStore.stopTimer();
+  } 
+  else if (!gameStore.isGameComplete) {
+    gameStore.startTimer();
   }
 }
 
 const finalScoreMessage = computed(() => {
-  return `Tebrikler! Oyunu tamamladın.\nFinal Skorun: ${gameStore.score}`;
+  return `Congratz you won! \nFinal Score: ${gameStore.score}`;
 });
 
 watch(() => gameStore.isGameWon, (isWon) => {
   if (isWon && !gameStore.isGameComplete) {
-    console.log('Oyun kazanıldı! Final skoru hesaplanıyor.');
     gameStore.finalizeScore();
   }
 });
@@ -50,10 +57,12 @@ onMounted(() => {
   gameStore.loadRecords();
   gameStore.createNewGame('beginner');
   window.addEventListener('keydown', handleKeyPress);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeyPress);
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
   gameStore.stopTimer();
 });
 </script>
@@ -65,13 +74,13 @@ onBeforeUnmount(() => {
         <h2>Tebrikler!</h2>
         <pre class="final-score">{{ finalScoreMessage }}</pre>
         <button @click="gameStore.createNewGame(gameStore.difficulty)" class="action-button new-game">
-          Tekrar Oyna
+          Play Again!
         </button>
       </div>
     </div>
 
     <header>
-      <h1>BABA-DOKU</h1>
+      <h1>VUE-DOKU</h1>
     </header>
 
     <GameInfo v-if="gameStore.board" />
@@ -85,23 +94,47 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+:root {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
   background-color: #1e1e2e;
   color: #cdd6f4;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
 }
 .app-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
   text-align: center;
+  box-sizing: border-box;
 }
+
 .game-layout {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  gap: 20px;
+  gap: 1.5rem;
+  
+  flex-direction: column; 
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .game-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
 }
 .win-overlay {
   position: fixed;

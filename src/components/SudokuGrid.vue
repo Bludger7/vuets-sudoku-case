@@ -20,11 +20,18 @@ const gameStore = useGameStore();
 <style scoped>
 .sudoku-grid {
   display: grid;
-  grid-template-columns: repeat(9, 50px);
-  grid-template-rows: repeat(9, 50px); /* Sabit genişlik verdim çünkü render ederken hücreler sorun yaratıyordu */
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 1 / 1;
+  
   border: 3px solid #6c7086;
   border-radius: 5px;
   background-color: #313244;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 </style>

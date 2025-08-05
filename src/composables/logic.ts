@@ -38,8 +38,6 @@ export function isValid(board: SudokuBoard, row: number, col: number, num: CellV
   return true;
 }
 
-
-// Boş tahta oluşturur
 function createEmptyBoard(): SudokuBoard {
   return Array(9).fill(null).map(() => 
     Array(9).fill(null).map(() => ({
@@ -47,6 +45,7 @@ function createEmptyBoard(): SudokuBoard {
       isPrefilled: false,
       isError: false,
       isCorrect: false,
+      isInCompletedBox: false,
       notes: []
     }))
   );
@@ -81,19 +80,18 @@ function fillBoard(board: SudokuBoard): boolean {
 }
 
 
-/**
- * Zorluk seviyesine göre dolu bir tahtadan hücreleri silerek bulmaca oluşturur.
- * @param board Tamamen dolu bir Sudoku tahtası.
- * @param difficulty Zorluk seviyesi.
- */
-
-
 function shuffleArray(array: any[]) { //Bunu koymadığımda expert modda yeni oyun render ederken infinite loop oluyor.
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [array[i], array[j]] = [array[j], array[i]];
   }
 }
+
+/**
+ * Zorluk seviyesine göre dolu bir tahtadan hücreleri silerek bulmaca oluşturur.
+ * @param board Tamamen dolu bir Sudoku tahtası.
+ * @param difficulty Zorluk seviyesi.
+ */
 
 function punchHoles(board: SudokuBoard, difficulty: Difficulty) {
   const cellsToRemove: Record<Difficulty, number> = {

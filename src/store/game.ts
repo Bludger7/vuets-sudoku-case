@@ -16,6 +16,8 @@ interface GameState {
   gameId: number;
   isGameComplete: boolean;
   records: GameRecord[];
+  history: SudokuBoard[];
+  currentHistoryIndex: number;
 }
 
 export const useGameStore = defineStore('game', {
@@ -31,12 +33,14 @@ export const useGameStore = defineStore('game', {
     gameId: 0,
     selectedCell: null,
     isGameComplete: false,
-    records: []
+    records: [],
+    history: [],
+    currentHistoryIndex: -1
   }),
 
   getters: {
     remainingHints: (state): number => {
-      const maxHints = 50;
+      const maxHints = 10;
       return maxHints - state.hintsUsed;
     },
     flatBoard: (state) => {
@@ -70,10 +74,39 @@ export const useGameStore = defineStore('game', {
     }
   },
   actions: {
-    /**
-     * Yeni bir oyun başlatır.
-     * @param newDifficulty İsteğe bağlı yeni zorluk seviyesi.
-     */
+    updateCompletionStatus() {
+      if (!this.board) return;
+      // 9 büyük kutunun her biri için döngü
+      for (let boxStartRow = 0; boxStartRow < 9; boxStartRow += 3) {
+        for (let boxStartCol = 0; boxStartCol < 9; boxStartCol += 3) {
+          
+          let isBoxComplete = true;
+          // Kutunun içindeki 9 hücreyi kontrol et
+          for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+              const cell = this.board[boxStartRow + i][boxStartCol + j];
+              // Eğer kutuda tek bir boş veya hatalı hücre varsa, o kutu tamamlanmamıştır.
+              if (cell.value === null || cell.isError) {
+                isBoxComplete = false;
+                break;
+              }
+            }
+            if (!isBoxComplete) break;
+          }
+          // Kutunun tamamlanma durumunu o kutudaki tüm hücrelere ata
+          for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+              this.board[boxStartRow + i][boxStartCol + j].isInCompletedBox = isBoxComplete;
+            }
+          }
+        }
+      }
+    },
+    recordHistoryState() {
+      this.history = this.history.slice(0, this.currentHistoryIndex + 1);
+      this.history.push(JSON.parse(JSON.stringify(this.board)));
+      this.currentHistoryIndex++;
+    },
 
     loadRecords() {
       const savedRecords = localStorage.getItem('sudoku-records');
@@ -102,8 +135,11 @@ export const useGameStore = defineStore('game', {
       
       // Görünen tahta, delikli olan 'puzzle'
       this.board = puzzle;
-      // Çözümümüz ise 'solution'
       this.initialBoard = solution;
+
+      this.history = [];
+      this.currentHistoryIndex = -1;
+      this.recordHistoryState();
 
       // Tüm istatistikleri sıfırla
       this.score = 0;
@@ -124,23 +160,37 @@ export const useGameStore = defineStore('game', {
       this.stopTimer();
 
       const newRecord: GameRecord = {
-        playerName: 'Oyuncu', // Şimdilik sabit bir isim
+        playerName: 'Guts',
         score: this.score,
         difficulty: this.difficulty,
         time: this.timeElapsed,
       };
       this.saveRecord(newRecord);
     },
+    undo() {
+      if (this.currentHistoryIndex <= 0) return;
+
+      this.currentHistoryIndex--;
+      this.board = JSON.parse(JSON.stringify(this.history[this.currentHistoryIndex]));
+      this.validateBoard();
+    },
+    redo() {
+    if (this.currentHistoryIndex >= this.history.length - 1) return;
+
+    this.currentHistoryIndex++;
+    this.board = JSON.parse(JSON.stringify(this.history[this.currentHistoryIndex]));
+    this.validateBoard();
+  },
     resetCell(row: number, col: number) {
       if (!this.board) return;
-
-      const cell = this.board[row][col];
-      
-      cell.value = null;
-      cell.isError = false;
-      cell.isCorrect = false;
+      this.board[row][col].value = null;
+      this.board[row][col].isError = false;
+      this.board[row][col].isCorrect = false;
 
       this.validateBoard();
+      this.recalculateScore();
+      this.updateCompletionStatus();
+      this.recordHistoryState();
     },
     selectCell(row: number, col: number) {
       if (this.board && !this.board[row][col].isPrefilled) {
@@ -148,16 +198,22 @@ export const useGameStore = defineStore('game', {
       }
     },
     updateSelectedCellValue(value: CellValue) {
-      if (!this.selectedCell || !this.board) return;
+      if (!this.selectedCell || !this.board || !this.initialBoard) return;
       const { row, col } = this.selectedCell;
       
-      this.board[row][col].value = value;
-      // Değer silindiğinde hata ve doğru durumunu sıfırla
-      if (value === null) {
-        this.board[row][col].isError = false;
-        this.board[row][col].isCorrect = false;
+      // Değeri atamadan önce, bu hamlenin bir hata olup olmadığını kontrol et
+      const solutionValue = this.initialBoard[row][col].value;
+      if (value !== null && value !== solutionValue) {
+        this.mistakes++; // Hata sayacını artır
       }
-      this.validateBoard();
+      
+      // Şimdi değeri ata
+      this.board[row][col].value = value;
+      
+      this.validateBoard();      // Görsel hata durumlarını güncelle
+      this.recalculateScore();   // Skoru yeni hata sayacına göre yeniden hesapla
+      this.updateCompletionStatus();
+      this.recordHistoryState();
     },
     startTimer() {
       if (this.timerId) {
@@ -174,71 +230,72 @@ export const useGameStore = defineStore('game', {
       }
     },
     useHint() {
-      // İpucu hakkı bittiyse veya oyun kazanıldıysa bir şey yapma
-      if (this.remainingHints <= 0 || this.isGameWon) {
-        return;
-      }
-      if (!this.board || !this.initialBoard) return;
-
-      //Boş hücreleri bul
+      if (this.remainingHints <= 0 || this.isGameWon || !this.board || !this.initialBoard) return;
+      
       const emptyCells: { row: number, col: number }[] = [];
-      for (let i = 0; i < 9; i++) {
-        for (let j = 0; j < 9; j++) {
-          if (this.board[i][j].value === null) {
-            emptyCells.push({ row: i, col: j });
-          }
-        }
-      }
+      this.board.forEach((row, r_idx) => row.forEach((cell, c_idx) => {
+        if (cell.value === null) emptyCells.push({ row: r_idx, col: c_idx });
+      }));
+      
+      if (emptyCells.length === 0) return;
 
-      // Hiç boş hücre kalmadıysa bir şey yapma
-      if (emptyCells.length === 0) {
-        return;
-      }
-
-      // Rastgele bir boş hücre seç
-      const randomIndex = Math.floor(Math.random() * emptyCells.length);
-      const { row, col } = emptyCells[randomIndex];
-
-      //hücrenin çözümünü al
+      const { row, col } = emptyCells[Math.floor(Math.random() * emptyCells.length)];
       const solutionValue = this.initialBoard[row][col].value;
 
-      //Hücreyi güncelle ve 'prefilled' gibi davranmasını sağla
-      const cell = this.board[row][col];
-      cell.value = solutionValue;
-      cell.isCorrect = true; // Doğru olduğu için işaretle
-      cell.isError = false;
-      cell.isPrefilled = true; // İpucu ile gelen hücre değiştirilemesin
+      this.board[row][col].value = solutionValue;
+      this.board[row][col].isPrefilled = true;
 
-      //Ceza puanı kısmı
       this.hintsUsed++;
-      const penalty = this.hintsUsed + 2;
-      this.score -= penalty;
-
-      //Tahtayı yeniden doğrula
+      
       this.validateBoard();
+      this.recalculateScore();
+      this.updateCompletionStatus();
+      this.recordHistoryState();
     },
-    validateBoard() {
-      if (!this.board || !this.initialBoard) return;
-      this.score = 0;
+    recalculateScore() {
+      if (!this.board || !this.initialBoard) {
+        this.score = 0;
+        return;
+      }
 
+      let newScore = 0;
       for (let i = 0; i < 9; i++) {
         for (let j = 0; j < 9; j++) {
           const cell = this.board[i][j];
           if (!cell.isPrefilled && cell.value !== null) {
             const solutionValue = this.initialBoard[i][j].value;
-            
             if (cell.value === solutionValue) {
-              cell.isError = false;
-              cell.isCorrect = true;
-              this.score += 5;
-            } else {
-              cell.isError = true;
-              cell.isCorrect = false;
-              this.score -= 1;
+              newScore += 5;
             }
           }
         }
       }
+
+      let hintPenalty = 0;
+      for (let i = 1; i <= this.hintsUsed; i++) {
+        hintPenalty += (i + 2);
+      }
+
+      const mistakePenalty = this.mistakes;
+
+      this.score = newScore - hintPenalty - mistakePenalty;
     },
-  },
+    validateBoard() {
+      if (!this.board || !this.initialBoard) return;
+      for (let i = 0; i < 9; i++) {
+        for (let j = 0; j < 9; j++) {
+          const cell = this.board[i][j];
+          if (!cell.isPrefilled && cell.value !== null) {
+            const solutionValue = this.initialBoard[i][j].value;
+            cell.isError = cell.value !== solutionValue;
+            cell.isCorrect = cell.value === solutionValue;
+          } else if (!cell.isPrefilled && cell.value === null) {
+            // Boş hücrelerin hata durumu olmamalı
+            cell.isError = false;
+            cell.isCorrect = false;
+          }
+        }
+      }
+    },
+  }
 });

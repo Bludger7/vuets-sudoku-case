@@ -6,6 +6,7 @@ export interface SudokuCell {
   isPrefilled: boolean;
   isError: boolean;
   isCorrect: boolean;
+  isInCompletedBox: boolean;
   notes: CellValue[];
 }
 export interface GameRecord {
