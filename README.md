@@ -46,16 +46,41 @@ Bu proje, verilen tüm ana ve bonus gereksinimleri karşılamak amacıyla geliş
 
 #### 🚀 Projeyi Çalıştırma
 
-##### Lokal Geliştirme Ortamı
-Uygulama artık frontend ve backend olmak üzere iki ayrı bölümden oluşmaktadır. İkisini de aynı anda çalıştırmak gerekir.
+Bu full-stack uygulama, `docker-compose` kullanılarak tek bir komutla ayağa kaldırılabilir.
 
-1.  **Repoyu klonlayın ve bağımlılıkları yükleyin:**
+##### Docker Compose ile Çalıştırma (Tavsiye Edilen Yöntem)
+Bilgisayarınızda Docker ve Docker Compose'un kurulu olması gerekmektedir.
+
+1.  **Repoyu klonlayın:**
     ```bash
     git clone (https://github.com/Bludger7/vuets-sudoku-case.git)
     cd vuets-sudoku-case
-    npm install
+    ```
+
+2.  **Uygulamayı başlatın:**
+    ```bash
+    docker-compose up --build
+    ```
+    Bu komut, hem backend hem de frontend servisleri için gerekli imajları oluşturacak ve container'ları başlatacaktır.
+
+- **Frontend Uygulaması:** `http://localhost:8080`
+- **Backend API:** `http://localhost:3000`
+
+##### Unit Testleri Çalıştırma
+```bash
+npm test
+```
+
+##### Lokal Geliştirme Ortamı (Docker Olmadan)
+Uygulamayı geleneksel yöntemle, iki ayrı terminalde çalıştırmak için:
+
+1.  **Repoyu klonlayın ve tüm bağımlılıkları yükleyin:**
+    ```bash
+    git clone (https://github.com/Bludger7/vuets-sudoku-case.git)
+    cd vuets-sudoku-case
+    npm install       # Frontend bağımlılıkları için
     cd server
-    npm install
+    npm install       # Backend bağımlılıkları için
     cd .. 
     ```
 
@@ -64,30 +89,12 @@ Uygulama artık frontend ve backend olmak üzere iki ayrı bölümden oluşmakta
     cd server
     npm run dev
     ```
-    *API sunucusu `http://localhost:3000` adresinde çalışacaktır.*
 
 3.  **Frontend geliştirme sunucusunu başlatın (2. Terminal):**
     ```bash
-    # Projenin ana dizininde olduğunuzdan emin olun
+    # Projenin ana dizininde
     npm run dev
     ```
-    *Uygulama `http://localhost:5173` adresinde çalışacaktır.*
-
-##### Unit Testleri Çalıştırma
-```bash
-npm test
-```
-
-##### Docker ile Çalıştırma
-1.  **Docker imajını oluşturun:**
-    ```bash
-    docker build -t sudoku-oyunu .
-    ```
-2.  **Container'ı çalıştırın:**
-    ```bash
-    docker run -d -p 8080:80 --name sudoku-container sudoku-oyunu
-    ```
-    Uygulama `http://localhost:8080` adresinde çalışacaktır.
 
 ---
 <br>
@@ -138,14 +145,41 @@ This project was developed to meet all the main and bonus requirements provided.
 
 #### 🚀 Running the Project
 
-##### Local Development
-1.  **Clone the repository and install dependencies:**
+This full-stack application can be launched with a single command using `docker-compose`.
+
+##### Running with Docker Compose (Recommended Method)
+You must have Docker and Docker Compose installed on your machine.
+
+1.  **Clone the repository:**
     ```bash
     git clone (https://github.com/Bludger7/vuets-sudoku-case.git)
     cd vuets-sudoku-case
-    npm install
+    ```
+
+2.  **Launch the application:**
+    ```bash
+    docker-compose up --build
+    ```
+    This command will build the necessary images for both the backend and frontend services and start the containers.
+
+- **Frontend Application:** `http://localhost:8080`
+- **Backend API:** `http://localhost:3000`
+
+##### Running Unit Tests
+```bash
+npm test
+```
+
+##### Local Development (Without Docker)
+To run the application the traditional way in two separate terminals:
+
+1.  **Clone the repository and install all dependencies:**
+    ```bash
+    git clone (https://github.com/Bludger7/vuets-sudoku-case.git)
+    cd vuets-sudoku-case
+    npm install       # For frontend dependencies
     cd server
-    npm install
+    npm install       # For backend dependencies
     cd ..
     ```
 
@@ -154,27 +188,9 @@ This project was developed to meet all the main and bonus requirements provided.
     cd server
     npm run dev
     ```
-    *The API server will be available at `http://localhost:3000`.*
 
 3.  **Start the frontend development server (Terminal 2):**
     ```bash
-    # Ensure you are in the project's root directory
+    # In the project's root directory
     npm run dev
     ```
-    *The application will be available at `http://localhost:5173`.*
-
-##### Running Unit Tests
-```bash
-npm test
-```
-
-##### Running with Docker
-1.  **Build the Docker image:**
-    ```bash
-    docker build -t sudoku-game .
-    ```
-2.  **Run the container:**
-    ```bash
-    docker run -d -p 8080:80 --name sudoku-container sudoku-game
-    ```
-    The application will be available at `http://localhost:8080`.

@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./server
+    container_name: sudoku-backend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./server/src/records.json:/usr/src/app/dist/records.json
+
+  frontend:
+    build:
+      context: .
+    container_name: sudoku-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend 

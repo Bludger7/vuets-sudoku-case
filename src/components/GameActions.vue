@@ -139,6 +139,7 @@ label {
   display: flex;
   align-items: center;
   gap: 6px;
+  background: bisque;
 }
 
 .new-game { background-color: #a6e3a1; }
