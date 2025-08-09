@@ -1,47 +1,66 @@
-
 import express from 'express';
 import cors from 'cors';
-import fs from 'fs/promises';
-import path from 'path';
+import { Pool } from 'pg';
 import type { GameRecord } from './types/sudoku';
 
 const app = express();
-const PORT = 3000;
-const DB_PATH = path.join(__dirname, 'records.json');
+const PORT = process.env.PORT || 3000;
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false
+  }
+});
+
+const createTable = async () => {
+  const query = `
+    CREATE TABLE IF NOT EXISTS records (
+      id SERIAL PRIMARY KEY,
+      playerName VARCHAR(50),
+      score INT,
+      difficulty VARCHAR(20),
+      time INT,
+      createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+  `;
+  try {
+    await pool.query(query);
+    console.log('"records" tablosu başarıyla kontrol edildi veya oluşturuldu.');
+  } catch (error) {
+    console.error('Tablo oluşturulurken hata oluştu:', error);
+  }
+};
 
 app.use(cors());
 app.use(express.json());
 
-const readRecords = async (): Promise<GameRecord[]> => {
-  try {
-    const data = await fs.readFile(DB_PATH, 'utf-8');
-    return JSON.parse(data);
-  } catch (error) {
-    return [];
-  }
-};
-
-const writeRecords = async (records: GameRecord[]): Promise<void> => {
-  await fs.writeFile(DB_PATH, JSON.stringify(records, null, 2));
-};
-
 app.get('/api/records', async (req, res) => {
-  const records = await readRecords();
-  res.json(records);
+  try {
+    const result = await pool.query('SELECT * FROM records ORDER BY score DESC LIMIT 3');
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Kayıtlar alınırken hata:', error);
+    res.status(500).json({ message: 'Sunucu hatası: Kayıtlar alınamadı.' });
+  }
 });
 
 app.post('/api/records', async (req, res) => {
-  const newRecord = req.body as GameRecord;
-  const records = await readRecords();
+  try {
+    const { playerName, score, difficulty, time } = req.body as GameRecord;
+    
+    const insertQuery = 'INSERT INTO records(playerName, score, difficulty, time) VALUES($1, $2, $3, $4)';
+    await pool.query(insertQuery, [playerName, score, difficulty, time]);
 
-  const updatedRecords = [...records, newRecord]
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
-
-  await writeRecords(updatedRecords);
-  res.status(201).json(updatedRecords);
+    const result = await pool.query('SELECT * FROM records ORDER BY score DESC LIMIT 3');
+    res.status(201).json(result.rows);
+  } catch (error) {
+    console.error('Kayıt kaydedilirken hata:', error);
+    res.status(500).json({ message: 'Sunucu hatası: Kayıt kaydedilemedi.' });
+  }
 });
 
 app.listen(PORT, () => {
-  console.log(`Sudoku API sunucusu http://localhost:${PORT} adresinde çalışıyor.`);
+  createTable();
+  console.log(`Sudoku API sunucusu ${PORT} portunda başarıyla çalışıyor.`);
 });
