@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import { generateSudoku } from '../composables/logic';
 import type { SudokuBoard, Difficulty, CellValue, GameRecord } from '../types/sudoku';
 
+const API_URL = 'https://vuets-sudoku-case.onrender.com';
+
 // state interface
 interface GameState {
   board: SudokuBoard | null;
@@ -110,7 +112,7 @@ export const useGameStore = defineStore('game', {
 
     async loadRecords() {
       try {
-        const response = await fetch('http://localhost:3000/api/records');
+        const response = await fetch(`${API_URL}/api/records`);
         if (!response.ok) {
           throw new Error('Scores cant load on server.');
         }
@@ -124,7 +126,7 @@ export const useGameStore = defineStore('game', {
 
     async saveRecord(newRecord: GameRecord) {
       try {
-        const response = await fetch('http://localhost:3000/api/records', {
+        const response = await fetch(`${API_URL}/api/records`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
