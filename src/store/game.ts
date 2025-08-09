@@ -40,7 +40,7 @@ export const useGameStore = defineStore('game', {
 
   getters: {
     remainingHints: (state): number => {
-      const maxHints = 10;
+      const maxHints = 58;
       return maxHints - state.hintsUsed;
     },
     flatBoard: (state) => {
